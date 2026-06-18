@@ -240,11 +240,41 @@ def show_csv_upload():
                 except:
                     st.metric("Equipment Types", "-")
 
-            # Debug info
+            # Debug info - ENHANCED to diagnose customer ID issue
             with st.expander("🔍 Debug: Data Structure"):
                 st.write("**Columns:**")
                 st.write(df.columns.tolist())
-                st.write("\n**Data Preview:**")
+
+                st.write("---")
+                st.write("**Diagnosing customer identifier columns:**")
+
+                # Check ID column
+                if 'ID' in df.columns:
+                    st.write(f"**'ID' unique count:** {df['ID'].nunique()}")
+                    st.write(f"**'ID' sample values:** {df['ID'].head(10).tolist()}")
+
+                # Check Name.1 column
+                if 'Name.1' in df.columns:
+                    st.write(f"**'Name.1' unique count:** {df['Name.1'].nunique()}")
+                    st.write(f"**'Name.1' sample values:** {df['Name.1'].head(10).tolist()}")
+
+                # Check for any other likely customer identifier columns
+                possible_customer_cols = [c for c in df.columns if any(
+                    keyword in c.lower() for keyword in
+                    ['customer', 'name', 'entity', 'company', 'internal']
+                )]
+                st.write(f"**Possible customer columns:** {possible_customer_cols}")
+
+                # Show unique counts for each possible column
+                st.write("**Unique counts per possible column:**")
+                for col in possible_customer_cols:
+                    try:
+                        st.write(f"  • `{col}`: {df[col].nunique()} unique values")
+                    except Exception:
+                        st.write(f"  • `{col}`: (could not count)")
+
+                st.write("---")
+                st.write("**Data Preview (first 3 rows):**")
                 st.dataframe(df.head(3))
             
             # Continue button
@@ -256,6 +286,8 @@ def show_csv_upload():
     if st.button("← Back"):
         st.session_state.step = 1
         st.rerun()
+
+
 def show_equipment_selection():
     """Step 3: Select customer and equipment"""
     st.header("Step 3: Select Customer & Equipment")
@@ -1015,7 +1047,7 @@ def show_review_and_calculate():
                 else:
                     # Subsequent equipment - NO add-ons
                     config_no_addons = config.copy()
-                    config_no_addons['rote_visits'] = 0
+                    #config_no_addons['rote_visits'] = 0
                     config_no_addons['kluberplex_qty'] = 0
                     config_no_addons['lube_pots_qty'] = 0
                     config_no_addons['battery_plan_qty'] = 0
